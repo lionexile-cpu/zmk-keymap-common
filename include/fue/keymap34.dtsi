@@ -31,10 +31,10 @@
 #include <behaviors/runtime_hold_tap.dtsi>
 #define FUE_HOLD_TAP_COMPATIBLE ZMK_RUNTIME_HOLD_TAP_COMPATIBLE
 // 設定の保存名は15文字まで。display-name が長い挙動はこれで短い名前を付ける。
-#define FUE_RUNTIME_LABEL(label) runtime-settings-label = label;
+#define FUE_RUNTIME_LABEL(name_) runtime-settings-label = name_;
 #else
 #define FUE_HOLD_TAP_COMPATIBLE "zmk,behavior-hold-tap"
-#define FUE_RUNTIME_LABEL(label)
+#define FUE_RUNTIME_LABEL(name_)
 #endif
 
 // ===== JIS配列用キーコード定義(OS側が日本語配列設定の場合に正しい記号を出す) =====
