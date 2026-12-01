@@ -146,6 +146,21 @@
             FUE_RUNTIME_LABEL("Alpha LT R")
         };
 
+        // NumNavレイヤーの A / Z 位置: 長押しで Ctrl / Shift、押すと * / (2026-12-01)
+        // Enter長押し + A/Z長押し + 矢印 で Excel の Ctrl+↓(端へ移動)・Shift+矢印(範囲選択)・
+        // Ctrl+Shift+↓(端まで選択)。balanced: 押している間に別のキーを押して離したら長押し。
+        // Enter(親指)を押した直後でも効くよう require-prior-idle は付けない。
+        nnmt: nnmt {
+            compatible = FUE_HOLD_TAP_COMPATIBLE;
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            bindings = <&kp>, <&kp>;
+            display-name = "NumNav Mod-Tap";
+            FUE_RUNTIME_LABEL("NumNav MT")
+        };
+
         akmt: akmt {
             compatible = FUE_HOLD_TAP_COMPATIBLE;
             #binding-cells = <2>;
@@ -219,9 +234,40 @@
             layers = <3>;
         };
 
-        lwin {
-            bindings = <&kp LEFT_WIN>;
+        // ----- コピー・貼り付け・元に戻す (2026-12-01) -----
+        // 左下段の隣り合う2キー同時押し。ローマ字に出てこない並び(zx / xc / cv)。
+        // 打鍵中の誤発動を防ぐため、直前の打鍵から150ms空いているときだけ成立。
+        // コピー/貼り付けはマウスレイヤー(4)でも有効(ボールで選択 → すぐコピー)。
+        // (旧 Z+X = Win 単独は X の長押しで代用)
+        undo {
+            bindings = <&kp LC(Z)>;
             key-positions = <20 21>;
+            layers = <0>;
+            require-prior-idle-ms = <150>;
+        };
+
+        copy {
+            bindings = <&kp LC(C)>;
+            key-positions = <21 22>;
+            layers = <0 4>;
+            require-prior-idle-ms = <150>;
+        };
+
+        paste {
+            bindings = <&kp LC(V)>;
+            key-positions = <22 23>;
+            layers = <0 4>;
+            require-prior-idle-ms = <150>;
+        };
+
+        // F+J = 半角/全角 (2026-12-01): IMEオフ(D+F)とオン(J+K)の間。
+        // リモートデスクトップ等、変換/無変換で切り替えられない環境用。
+        // (左親指は 押す=Tab / 長押し=Function に変更)
+        hankaku {
+            bindings = <&kp GRAVE>;
+            key-positions = <13 16>;
+            layers = <0>;
+            require-prior-idle-ms = <150>;
         };
 
         lalt {
@@ -269,7 +315,8 @@
 #define FUE_L0_ROW1 &kp Q &kp W &kp E &kp R &kp T    &kp Y &kp U &kp I &kp O &kp P
 #define FUE_L0_ROW2 &akmt LCTRL A &kp S &aklt_l 3 D &kp F &kp G    &kp H &kp J &aklt_r 3 K &kp L &akmt RCTRL MINUS
 #define FUE_L0_ROW3 &akmt LSHIFT Z &akmt LGUI X &akmt LALT C &kp V &kp B    &kp N &kp M &akmt RALT COMMA &akmt RGUI DOT &akmt RSHIFT SLASH
-#define FUE_L0_THUMBS &lt 1 SPACE &lt 3 GRAVE    &kp BACKSPACE &lt 2 ENTER
+// 左親指: 押す=Tab(Excelで右のセルへ) / 長押し=Function。半角/全角は F+J 同時押しへ移動(2026-12-01)
+#define FUE_L0_THUMBS &lt 1 SPACE &lt 3 TAB    &kp BACKSPACE &lt 2 ENTER
 
 // --- Layer 1: Symbol ---
 //  !  "  #  $  %    &  '  (  )  ~
@@ -282,23 +329,25 @@
 
 // --- Layer 2: NumNav ---
 //  Tab 7 8 9 =     PgUp Home ↑    End  Del
-//  *   4 5 6 +     PgDn ←    ↓    →    F2
-//  /   1 2 3 -     S-Tab C-PgUp C-PgDn A-Enter S-Enter
+//  *   4 5 6 +     PgDn ←    ↓    →    F2      (* は長押しで Ctrl)
+//  /   1 2 3 -     S-Tab C-PgUp C-PgDn A-Enter S-Enter   (/ は長押しで Shift)
 //  (親指) . 0
 // C-PgUp/C-PgDn = Excelのシート切替・Chromeのタブ切替
 // A-Enter = Excelのセル内改行 / S-Enter = チャットで送信せずに改行
 #define FUE_L2_ROW1 &kp TAB &kp N7 &kp N8 &kp N9 &kp JP_EQUAL    &kp PG_UP &kp HOME &kp UP &kp END &kp DEL
-#define FUE_L2_ROW2 &kp JP_ASTERISK &kp N4 &kp N5 &kp N6 &kp JP_PLUS    &kp PG_DN &kp LEFT &kp DOWN &kp RIGHT &kp F2
-#define FUE_L2_ROW3 &kp SLASH &kp N1 &kp N2 &kp N3 &kp MINUS    &kp LS(TAB) &kp LC(PG_UP) &kp LC(PG_DN) &kp LA(ENTER) &kp LS(ENTER)
+#define FUE_L2_ROW2 &nnmt LCTRL JP_ASTERISK &kp N4 &kp N5 &kp N6 &kp JP_PLUS    &kp PG_DN &kp LEFT &kp DOWN &kp RIGHT &kp F2
+#define FUE_L2_ROW3 &nnmt LSHIFT SLASH &kp N1 &kp N2 &kp N3 &kp MINUS    &kp LS(TAB) &kp LC(PG_UP) &kp LC(PG_DN) &kp LA(ENTER) &kp LS(ENTER)
 #define FUE_L2_THUMBS &kp DOT &kp N0    &trans &trans
 
 // --- Layer 3: Function (ボール = スクロール) ---
 //  F1  F2  F3   F4   F5       F6   F7  F8  F9  F10
 //  F11 F12 Vol- Vol+ 切取り   戻る 左  中  右  進む   (マウスボタン)
-//  BT0 BT1 BT2  BT3  更新     更新 ←デスクトップ タスクビュー デスクトップ→ Studio解除
+//  BT0 BT1 BT2  BT3  更新     更新 ←モニター スナップ モニター→ Studio解除
+//  ←モニター/モニター→ = Win+Shift+←/→(ウィンドウを隣のモニターへ)
+//  スナップ = Win+Z(スナップレイアウト: 半分・3分割などを選ぶ。ウルトラワイド向け)
 #define FUE_L3_ROW1 &kp F1 &kp F2 &kp F3 &kp F4 &kp F5    &kp F6 &kp F7 &kp F8 &kp F9 &kp F10
 #define FUE_L3_ROW2 &kp F11 &kp F12 &kp C_VOL_DN &kp C_VOL_UP &kp LG(LS(S))    &mkp MB4 &mkp MB1 &mkp MB3 &mkp MB2 &mkp MB5
-#define FUE_L3_ROW3 &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 FUE_DFU_KEY    FUE_DFU_KEY &kp LC(LG(LEFT)) &kp LG(TAB) &kp LC(LG(RIGHT)) &studio_unlock
+#define FUE_L3_ROW3 &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 FUE_DFU_KEY    FUE_DFU_KEY &kp LG(LS(LEFT)) &kp LG(Z) &kp LG(LS(RIGHT)) &studio_unlock
 #define FUE_L3_THUMBS &trans &trans    &trans &trans
 
 // --- Layer 4: Mouse (ボールを動かすと自動で有効) ---
