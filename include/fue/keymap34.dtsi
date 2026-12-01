@@ -32,12 +32,12 @@
 #define FUE_HOLD_TAP_COMPATIBLE ZMK_RUNTIME_HOLD_TAP_COMPATIBLE
 // 設定の保存名は15文字まで。display-name が長い挙動はこれで短い名前を付ける。
 #define FUE_RUNTIME_LABEL(name_) runtime-settings-label = name_;
-// 位置リストの既定値を範囲表記で持たせる(配列のままだと設定の64バイト制限を超える)
-#define FUE_TRIGGER_TEXT(text_) hold-trigger-key-positions-text = text_;
+// ボールが動いたら長押しに確定させる(実行時ホールドタップのみの機能)
+#define FUE_POINTER_HOLD(counts_) hold-on-pointer-move = <counts_>;
 #else
 #define FUE_HOLD_TAP_COMPATIBLE "zmk,behavior-hold-tap"
 #define FUE_RUNTIME_LABEL(name_)
-#define FUE_TRIGGER_TEXT(text_)
+#define FUE_POINTER_HOLD(counts_)
 #endif
 
 // ===== JIS配列用キーコード定義(OS側が日本語配列設定の場合に正しい記号を出す) =====
@@ -92,8 +92,6 @@
 //   - Kを押したままトラックボールを回す → 200ms後にScrollレイヤー(従来どおり)
 //   - Ctrl+C 等は A を押したまま C → A を200ms以上保持すればCtrl+Cとして送出される
 // DYA Studio上では「Alpha Layer-Tap」「Alpha Mod-Tap」として選択できる。
-#define FUE_LEFT_HAND_POSITIONS 0 1 2 3 4 10 11 12 13 14 20 21 22 23 24
-#define FUE_RIGHT_HAND_POSITIONS 5 6 7 8 9 15 16 17 18 19 25 26 27 28 29
 / {
     behaviors {
         aklt: aklt {
@@ -107,29 +105,27 @@
             display-name = "Alpha Layer-Tap";
         };
 
-        // 同じ手のローリング対策(2026-12-01):
-        // tap-preferred でも「K押下→U押下→Kを200ms以上押したまま」だと長押しになり、
-        // KU が F7(=IMEでカタカナ変換)になっていた。D/K は「反対の手のキーか親指キー」を
-        // 押したときだけ長押し(Functionレイヤー)を認め、同じ手のキーが来たら単押しにする。
-        //   - K を押したまま U/I/O… → 必ず "ku" "ki" "ko"
-        //   - K を押したまま左手の F1〜F5 / BT など → 従来どおりFunctionレイヤー
-        //   - 同じ手のキーでも K を200ms以上押してから押せばFunctionレイヤー
-        // hold-while-undecided: 押した瞬間から判定が出るまでの間もFunctionレイヤーを有効にする。
-        //   D/K の長押しは主に「押しながらボールでスクロール」に使うため、200ms待たずに
-        //   すぐスクロールできるようにする。単押しと判定されればレイヤーは解除され、
-        //   判定前に押した他のキーは判定後に通常レイヤーで処理されるので文字入力には影響しない。
-        // キー位置: 左手 0-4,10-14,20-24 / 右手 5-9,15-19,25-29
-        // 親指キーは長押しのきっかけにしない(K+スペースのローリングも単押しになる)
+        // D/K = 「押しながらボールでスクロール」専用のレイヤーキー(2026-12-01):
+        //   - 押した瞬間から Function レイヤー(hold-while-undecided)。ボールを転がせばすぐスクロール。
+        //   - ボールが動いたら長押しに確定(hold-on-pointer-move、15カウント≒0.5mm。親指を
+        //     添えただけの微小なブレでは確定しない)。確定後に押したキーは Function レイヤー
+        //     (例: スクロール中に J でクリック)。
+        //   - ボールを動かさずに他のキーを押したら、押していた時間に関係なく必ず単押し
+        //     ("ku" "de" など)。hold-trigger-key-positions に存在しない位置(255)だけを
+        //     並べ、他のキーでは長押しが成立しないようにしている。
+        //   - 何も押さずに離せば単押し。tapping-term-ms は実質無制限(10秒)。
+        //   - F1〜F12 や BT 切替は 半全(親指)の長押しで Function に入って使う。
+        // D 用と K 用は同じ設定だが、Studio で別々に調整できるよう2つに分けてある。
         aklt_l: aklt_l {
             compatible = FUE_HOLD_TAP_COMPATIBLE;
             #binding-cells = <2>;
-            flavor = "tap-preferred";
-            tapping-term-ms = <200>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <10000>;
             quick-tap-ms = <150>;
             require-prior-idle-ms = <125>;
             hold-while-undecided;
-            hold-trigger-key-positions = <FUE_RIGHT_HAND_POSITIONS>;
-            FUE_TRIGGER_TEXT("5-9, 15-19, 25-29")
+            hold-trigger-key-positions = <255>;
+            FUE_POINTER_HOLD(15)
             bindings = <&mo>, <&kp>;
             display-name = "Alpha Layer-Tap L";
             FUE_RUNTIME_LABEL("Alpha LT L")
@@ -138,13 +134,13 @@
         aklt_r: aklt_r {
             compatible = FUE_HOLD_TAP_COMPATIBLE;
             #binding-cells = <2>;
-            flavor = "tap-preferred";
-            tapping-term-ms = <200>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <10000>;
             quick-tap-ms = <150>;
             require-prior-idle-ms = <125>;
             hold-while-undecided;
-            hold-trigger-key-positions = <FUE_LEFT_HAND_POSITIONS>;
-            FUE_TRIGGER_TEXT("0-4, 10-14, 20-24")
+            hold-trigger-key-positions = <255>;
+            FUE_POINTER_HOLD(15)
             bindings = <&mo>, <&kp>;
             display-name = "Alpha Layer-Tap R";
             FUE_RUNTIME_LABEL("Alpha LT R")
