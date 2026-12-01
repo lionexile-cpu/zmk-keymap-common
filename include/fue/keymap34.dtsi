@@ -86,6 +86,9 @@
 //   - Kを押したままトラックボールを回す → 200ms後にScrollレイヤー(従来どおり)
 //   - Ctrl+C 等は A を押したまま C → A を200ms以上保持すればCtrl+Cとして送出される
 // DYA Studio上では「Alpha Layer-Tap」「Alpha Mod-Tap」として選択できる。
+#define FUE_LEFT_HAND_POSITIONS 0 1 2 3 4 10 11 12 13 14 20 21 22 23 24
+#define FUE_RIGHT_HAND_POSITIONS 5 6 7 8 9 15 16 17 18 19 25 26 27 28 29
+#define FUE_THUMB_POSITIONS 30 31 32 33 34 35 36
 / {
     behaviors {
         aklt: aklt {
@@ -97,6 +100,39 @@
             require-prior-idle-ms = <125>;
             bindings = <&mo>, <&kp>;
             display-name = "Alpha Layer-Tap";
+        };
+
+        // 同じ手のローリング対策(2026-12-01):
+        // tap-preferred でも「K押下→U押下→Kを200ms以上押したまま」だと長押しになり、
+        // KU が F7(=IMEでカタカナ変換)になっていた。D/K は「反対の手のキーか親指キー」を
+        // 押したときだけ長押し(Functionレイヤー)を認め、同じ手のキーが来たら単押しにする。
+        //   - K を押したまま U/I/O… → 必ず "ku" "ki" "ko"
+        //   - K を押したまま左手の F1〜F5 / BT など → 従来どおりFunctionレイヤー
+        //   - 同じ手のキーでも K を200ms以上押してから押せばFunctionレイヤー
+        // キー位置: 左手 0-4,10-14,20-24 / 右手 5-9,15-19,25-29 / 親指 aerogu34=30-33, jisaku_1=33-36
+        // (範囲外の位置は無視されるので 30-36 をまとめて指定)
+        aklt_l: aklt_l {
+            compatible = FUE_HOLD_TAP_COMPATIBLE;
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            require-prior-idle-ms = <125>;
+            hold-trigger-key-positions = <FUE_RIGHT_HAND_POSITIONS FUE_THUMB_POSITIONS>;
+            bindings = <&mo>, <&kp>;
+            display-name = "Alpha Layer-Tap L";
+        };
+
+        aklt_r: aklt_r {
+            compatible = FUE_HOLD_TAP_COMPATIBLE;
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            require-prior-idle-ms = <125>;
+            hold-trigger-key-positions = <FUE_LEFT_HAND_POSITIONS FUE_THUMB_POSITIONS>;
+            bindings = <&mo>, <&kp>;
+            display-name = "Alpha Layer-Tap R";
         };
 
         akmt: akmt {
@@ -220,7 +256,7 @@
 
 // --- Layer 0: Default ---
 #define FUE_L0_ROW1 &kp Q &kp W &kp E &kp R &kp T    &kp Y &kp U &kp I &kp O &kp P
-#define FUE_L0_ROW2 &akmt LCTRL A &kp S &aklt 3 D &kp F &kp G    &kp H &kp J &aklt 3 K &kp L &akmt RCTRL MINUS
+#define FUE_L0_ROW2 &akmt LCTRL A &kp S &aklt_l 3 D &kp F &kp G    &kp H &kp J &aklt_r 3 K &kp L &akmt RCTRL MINUS
 #define FUE_L0_ROW3 &akmt LSHIFT Z &akmt LGUI X &akmt LALT C &kp V &kp B    &kp N &kp M &akmt RALT COMMA &akmt RGUI DOT &akmt RSHIFT SLASH
 #define FUE_L0_THUMBS &lt 1 SPACE &lt 3 GRAVE    &kp BACKSPACE &lt 2 ENTER
 
