@@ -114,6 +114,10 @@
         //   - K を押したまま U/I/O… → 必ず "ku" "ki" "ko"
         //   - K を押したまま左手の F1〜F5 / BT など → 従来どおりFunctionレイヤー
         //   - 同じ手のキーでも K を200ms以上押してから押せばFunctionレイヤー
+        // hold-while-undecided: 押した瞬間から判定が出るまでの間もFunctionレイヤーを有効にする。
+        //   D/K の長押しは主に「押しながらボールでスクロール」に使うため、200ms待たずに
+        //   すぐスクロールできるようにする。単押しと判定されればレイヤーは解除され、
+        //   判定前に押した他のキーは判定後に通常レイヤーで処理されるので文字入力には影響しない。
         // キー位置: 左手 0-4,10-14,20-24 / 右手 5-9,15-19,25-29
         // 親指キーは長押しのきっかけにしない(K+スペースのローリングも単押しになる)
         aklt_l: aklt_l {
@@ -123,6 +127,7 @@
             tapping-term-ms = <200>;
             quick-tap-ms = <150>;
             require-prior-idle-ms = <125>;
+            hold-while-undecided;
             hold-trigger-key-positions = <FUE_RIGHT_HAND_POSITIONS>;
             FUE_TRIGGER_TEXT("5-9, 15-19, 25-29")
             bindings = <&mo>, <&kp>;
@@ -137,6 +142,7 @@
             tapping-term-ms = <200>;
             quick-tap-ms = <150>;
             require-prior-idle-ms = <125>;
+            hold-while-undecided;
             hold-trigger-key-positions = <FUE_LEFT_HAND_POSITIONS>;
             FUE_TRIGGER_TEXT("0-4, 10-14, 20-24")
             bindings = <&mo>, <&kp>;
