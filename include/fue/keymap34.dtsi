@@ -30,8 +30,11 @@
 #if __has_include(<behaviors/runtime_hold_tap.dtsi>)
 #include <behaviors/runtime_hold_tap.dtsi>
 #define FUE_HOLD_TAP_COMPATIBLE ZMK_RUNTIME_HOLD_TAP_COMPATIBLE
+// 設定の保存名は15文字まで。display-name が長い挙動はこれで短い名前を付ける。
+#define FUE_RUNTIME_LABEL(label) runtime-settings-label = label;
 #else
 #define FUE_HOLD_TAP_COMPATIBLE "zmk,behavior-hold-tap"
+#define FUE_RUNTIME_LABEL(label)
 #endif
 
 // ===== JIS配列用キーコード定義(OS側が日本語配列設定の場合に正しい記号を出す) =====
@@ -121,6 +124,7 @@
             hold-trigger-key-positions = <FUE_RIGHT_HAND_POSITIONS FUE_THUMB_POSITIONS>;
             bindings = <&mo>, <&kp>;
             display-name = "Alpha Layer-Tap L";
+            FUE_RUNTIME_LABEL("Alpha LT L")
         };
 
         aklt_r: aklt_r {
@@ -133,6 +137,7 @@
             hold-trigger-key-positions = <FUE_LEFT_HAND_POSITIONS FUE_THUMB_POSITIONS>;
             bindings = <&mo>, <&kp>;
             display-name = "Alpha Layer-Tap R";
+            FUE_RUNTIME_LABEL("Alpha LT R")
         };
 
         akmt: akmt {
